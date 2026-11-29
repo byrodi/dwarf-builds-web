@@ -44,6 +44,8 @@ function loadMe() {
     meReady = api.get("/api/me").catch(() => null).then((me) => {
       session.me = me;
       drawAccount();
+      const { hit, params } = match(location.pathname);
+      setNav(navOf(hit, params));
     });
   }
   return meReady;
@@ -186,9 +188,11 @@ async function route() {
   if (session.me === undefined) {
     // The page needs the session to draw, but its data does not have to wait for it.
     warm(hit, params, query);
-    await me;
-    if (!isCurrent(token)) return;
-    setNav(navOf(hit, params));
+    if (hit?.page !== browsePage) {
+      await me;
+      if (!isCurrent(token)) return;
+      setNav(navOf(hit, params));
+    }
   }
   const ctx = {
     app, params, query, me: session.me || null, token,

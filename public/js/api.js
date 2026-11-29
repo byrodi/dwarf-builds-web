@@ -11,6 +11,49 @@ function apiUrl(path) {
   return globalThis.location?.hostname === "dwarfbuilds.rodi.sh" ? "https://dwarf-api.rodi.sh" + path : path;
 }
 
+// Some networks stall established HTTP/2 connections. For slow build reads,
+// race the original request against a fresh socket carrying the same session.
+async function readBuild(url, options) {
+  const controller = new AbortController();
+  let socket;
+  let retryTimer;
+  let deadline;
+  try {
+    const http = fetch(url, {...options, signal: controller.signal}).then(async response => ({
+      status: response.status, data: await response.json()
+    }));
+    const alternate = new Promise((resolve, reject) => {
+      function retry() {
+        clearTimeout(retryTimer);
+        if (socket || controller.signal.aborted) return;
+        try {
+          socket = new WebSocket(url.replace(/^https:/, "wss:"));
+          socket.binaryType = "arraybuffer";
+          socket.onmessage = async event => {
+            socket.onclose = null;
+            try {
+              const body = new Response(event.data).body.pipeThrough(new DecompressionStream("gzip"));
+              resolve(await new Response(body).json());
+            } catch (err) { reject(err); }
+          };
+          socket.onerror = socket.onclose = () => reject(new Error("Build connection closed"));
+        } catch (err) { reject(err); }
+      }
+      retryTimer = setTimeout(retry, 1500);
+      http.catch(retry);
+    });
+    const timeout = new Promise((_, reject) => {
+      deadline = setTimeout(() => reject(new Error("Build request timed out")), 20000);
+    });
+    return await Promise.race([Promise.any([http, alternate]), timeout]);
+  } finally {
+    clearTimeout(retryTimer);
+    clearTimeout(deadline);
+    controller.abort();
+    socket?.close();
+  }
+}
+
 async function call(method, path, body) {
   const opts = { method, credentials: "include", headers: { Accept: "application/json" } };
   if (method !== "GET") {
@@ -18,21 +61,24 @@ async function call(method, path, body) {
     opts.headers["X-Dwarfbuilds"] = "1";
     opts.body = JSON.stringify(body || {});
   }
-  let res;
+  let status, data;
   try {
-    res = await fetch(apiUrl(path), opts);
+    const url = apiUrl(path);
+    if (method === "GET" && url.startsWith("https://dwarf-api.rodi.sh/") &&
+        /^\/api\/(?:me|builds(?:\/[A-Za-z0-9]{1,32})?)(?:\?|$)/.test(path) &&
+        typeof WebSocket !== "undefined" && typeof DecompressionStream !== "undefined") {
+      ({status, data} = await readBuild(url, opts));
+    } else {
+      const response = await fetch(url, opts);
+      status = response.status;
+      data = await response.json().catch(() => null);
+    }
   } catch {
     throw new ApiError(0, "Could not reach the server. Check your connection and try again.");
   }
-  let data = null;
-  try {
-    data = await res.json();
-  } catch {
-    data = null;
-  }
-  if (!res.ok) {
-    const msg = data && data.error ? data.error : `Server error (${res.status})`;
-    throw new ApiError(res.status, msg);
+  if (status < 200 || status >= 300) {
+    const msg = data && data.error ? data.error : `Server error (${status})`;
+    throw new ApiError(status, msg);
   }
   return data;
 }
