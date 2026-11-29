@@ -2,7 +2,7 @@
 
 Browse and share Deep Rock Galactic builds as codes for the [Dwarf Builds mod](https://mod.io/g/drg/m/dwarf-builds).
 
-Live at [dwarfbuilds.pages.dev](https://dwarfbuilds.pages.dev). The mod and the game data exporter are in
+Live at [dwarfbuilds.rodi.sh](https://dwarfbuilds.rodi.sh). The mod and the game data exporter are in
 [byrodi/dwarf-builds-drg](https://github.com/byrodi/dwarf-builds-drg).
 
 ![Browse builds: cards with class, weapons and overclocks, sorted by HOT, NEW or TOP](.github/images/browse.jpg)
@@ -103,7 +103,7 @@ node scripts/make-vectors.mjs   # after changing the fixture or code.js
 
 ## Deploy
 
-Every push to `main` that passes the tests is deployed to dwarfbuilds.pages.dev by GitHub Actions
+Every push to `main` that passes the tests is deployed to dwarfbuilds.rodi.sh by GitHub Actions
 (`.github/workflows/ci.yml`, job `deploy`): D1 migrations, then `wrangler pages deploy`. The live site is this
 repository. Game data is not in git, so the job takes what the live site serves (`scripts/fetch-game-data.mjs`).
 The workflow needs the repository secrets `CLOUDFLARE_API_TOKEN` (Pages: Edit, D1: Edit) and

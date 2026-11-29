@@ -70,7 +70,7 @@ test("currentUser from cookie and admins", async () => {
 });
 
 test("cookie attributes", () => {
-  const https = new Request("https://dwarfbuilds.pages.dev/");
+  const https = new Request("https://dwarfbuilds.rodi.sh/");
   const c = sessionCookie(https, "v");
   assert.match(c, /^db_session=v; Max-Age=2592000; Path=\/; HttpOnly; SameSite=Lax; Secure$/);
   assert.doesNotMatch(sessionCookie(new Request("http://localhost:8788/"), "v"), /Secure/);

@@ -46,7 +46,7 @@ test("user page reads by user index, not every public build", async () => {
   const db = makeD1();
   seed(db, { builds: 3 });
   const res = await userPage({
-    request: new Request(`https://dwarfbuilds.pages.dev/api/users/${A}`),
+    request: new Request(`https://dwarfbuilds.rodi.sh/api/users/${A}`),
     env: { DB: db },
     params: { steamid: A },
     data: { user: null },
@@ -61,7 +61,7 @@ test("paging stops at MAX_PAGE", async () => {
   const db = makeD1();
   seed(db, { builds: MAX_PAGE * PAGE_SIZE + 5 });
   const get = async (page) => (await listBuilds({
-    request: new Request(`https://dwarfbuilds.pages.dev/api/builds?page=${page}`),
+    request: new Request(`https://dwarfbuilds.rodi.sh/api/builds?page=${page}`),
     env: { DB: db },
   })).json();
   assert.equal((await get(1)).hasMore, true);

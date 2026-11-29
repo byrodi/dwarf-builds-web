@@ -48,12 +48,17 @@ export function isMutating(method) {
 
 // CSRF and abuse guard for POST/PUT/PATCH/DELETE: JSON body type, custom header, same Origin.
 // Returns an error message or null.
+export function isWebsiteRequest(request) {
+  return new URL(request.url).origin === "https://dwarf-api.rodi.sh" &&
+    request.headers.get("Origin") === "https://dwarfbuilds.rodi.sh";
+}
+
 export function csrfProblem(request) {
   const ct = (request.headers.get("Content-Type") || "").toLowerCase();
   if (!ct.startsWith("application/json")) return "Content-Type must be application/json";
   if (request.headers.get("X-Dwarfbuilds") !== "1") return "missing X-Dwarfbuilds header";
   const origin = request.headers.get("Origin");
-  if (!origin || origin !== new URL(request.url).origin) return "bad Origin";
+  if (!origin || (origin !== new URL(request.url).origin && !isWebsiteRequest(request))) return "bad Origin";
   return null;
 }
 

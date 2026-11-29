@@ -26,7 +26,7 @@ function seed(db) {
   report.run("bbbbbbbb", "76561197960280002", "copy of another build", 300);
 }
 
-const get = (db, user) => listReports({ request: new Request("https://dwarfbuilds.pages.dev/api/admin/reports"), env: { DB: db }, data: { user } });
+const get = (db, user) => listReports({ request: new Request("https://dwarfbuilds.rodi.sh/api/admin/reports"), env: { DB: db }, data: { user } });
 
 test("reports: admins only", async () => {
   const db = makeD1();

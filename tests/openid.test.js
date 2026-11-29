@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { loginUrl, checkCallbackParams, verifyWithSteam, STEAM_OP } from "../functions/_lib/openid.js";
 import { fetchProfile, cleanName, cleanAvatar } from "../functions/_lib/steam.js";
 
-const ORIGIN = "https://dwarfbuilds.pages.dev";
+const ORIGIN = "https://dwarfbuilds.rodi.sh";
 const CB = `${ORIGIN}/api/auth/callback`;
 const ID = "76561197960287930";
 

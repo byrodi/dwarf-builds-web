@@ -23,7 +23,7 @@ jobs:
       - run: npm run check-secrets
       - run: npm test
 
-  # Every push to main that passes the tests goes to dwarfbuilds.pages.dev, so the live site is this repository.
+  # Every push to main that passes the tests goes to dwarfbuilds.rodi.sh, so the live site is this repository.
   # The game data is not in git (it comes from the game): the job takes the data the live site serves now.
   deploy:
     needs: test
@@ -31,7 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: production
-      url: https://dwarfbuilds.pages.dev
+      url: https://dwarfbuilds.rodi.sh
     concurrency:
       group: production
       cancel-in-progress: false
@@ -57,3 +57,28 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Prepare GitHub Pages
+        run: |
+          mkdir website
+          cp -r public/css public/js public/data public/img public/*.svg public/index.html website/
+          cp website/index.html website/404.html
+          for route in new me reports; do
+            mkdir "website/$route"
+            cp website/index.html "website/$route/index.html"
+          done
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: website
+
+  pages:
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v4

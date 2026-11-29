@@ -2,7 +2,7 @@
   "name": "dwarfbuilds-web",
   "description": "Browse and share Deep Rock Galactic builds as codes for the Dwarf Builds mod.",
   "license": "MIT",
-  "homepage": "https://dwarfbuilds.pages.dev",
+  "homepage": "https://dwarfbuilds.rodi.sh",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/byrodi/dwarf-builds-web.git"

@@ -23,7 +23,7 @@ export async function onRequestGet({ request, env }) {
   const profile = await fetchProfile(check.steamId, env); // never throws
   await upsertUser(env, check.steamId, profile);
   const value = await signSession(check.steamId, env.SESSION_SECRET);
-  const headers = new Headers({ Location: next, "Cache-Control": "no-store" });
+  const headers = new Headers({ Location: websitePath(request, next), "Cache-Control": "no-store" });
   headers.append("Set-Cookie", sessionCookie(request, value));
   headers.append("Set-Cookie", clearCookie(request, STATE_COOKIE));
   return new Response(null, { status: 302, headers });
@@ -36,9 +36,13 @@ function fail(request, status, message) {
   return new Response(null, {
     status: 302,
     headers: {
-      Location: "/?signin=failed",
+      Location: websitePath(request, "/?signin=failed"),
       "Set-Cookie": clearCookie(request, STATE_COOKIE),
       "Cache-Control": "no-store",
     },
   });
+}
+
+function websitePath(request, path) {
+  return new URL(request.url).hostname === "dwarf-api.rodi.sh" ? "https://dwarfbuilds.rodi.sh" + path : path;
 }

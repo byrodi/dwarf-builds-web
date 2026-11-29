@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Security fixes go into the `main` branch, which is what [dwarfbuilds.pages.dev](https://dwarfbuilds.pages.dev) runs.
+Security fixes go into the `main` branch, which is what [dwarfbuilds.rodi.sh](https://dwarfbuilds.rodi.sh) runs.
 
 ## Reporting a vulnerability
 

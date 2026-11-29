@@ -7,8 +7,12 @@ export class ApiError extends Error {
   }
 }
 
+function apiUrl(path) {
+  return globalThis.location?.hostname === "dwarfbuilds.rodi.sh" ? "https://dwarf-api.rodi.sh" + path : path;
+}
+
 async function call(method, path, body) {
-  const opts = { method, credentials: "same-origin", headers: { Accept: "application/json" } };
+  const opts = { method, credentials: "include", headers: { Accept: "application/json" } };
   if (method !== "GET") {
     opts.headers["Content-Type"] = "application/json";
     opts.headers["X-Dwarfbuilds"] = "1";
@@ -16,7 +20,7 @@ async function call(method, path, body) {
   }
   let res;
   try {
-    res = await fetch(path, opts);
+    res = await fetch(apiUrl(path), opts);
   } catch {
     throw new ApiError(0, "Could not reach the server. Check your connection and try again.");
   }
@@ -79,5 +83,5 @@ export function errorText(e) {
 }
 
 export function loginUrl(next) {
-  return `/api/auth/login?next=${encodeURIComponent(next || "/")}`;
+  return apiUrl(`/api/auth/login?next=${encodeURIComponent(next || "/")}`);
 }

@@ -10,8 +10,8 @@ const game = JSON.parse(fs.readFileSync(new URL("./fixtures/game.sample.json", i
 const CODE = "DB1:D:1-21321-4:2-12213-0:1-3112-0:1-2121-0:1-2112-0:3--0:1-12-0:2.3.5.4.8.34";
 
 test("csrf guard", () => {
-  const mk = (h) => new Request("https://dwarfbuilds.pages.dev/api/builds", { method: "POST", headers: h });
-  const good = { "Content-Type": "application/json", "X-Dwarfbuilds": "1", Origin: "https://dwarfbuilds.pages.dev" };
+  const mk = (h) => new Request("https://dwarfbuilds.rodi.sh/api/builds", { method: "POST", headers: h });
+  const good = { "Content-Type": "application/json", "X-Dwarfbuilds": "1", Origin: "https://dwarfbuilds.rodi.sh" };
   assert.equal(csrfProblem(mk(good)), null);
   assert.ok(csrfProblem(mk({ ...good, "Content-Type": "text/plain" })));
   assert.ok(csrfProblem(mk({ ...good, "Content-Type": "application/x-www-form-urlencoded" })));
@@ -45,7 +45,7 @@ test("safe next path", () => {
 test("local host check", () => {
   assert.ok(isLocalHost("http://localhost:8788/api/auth/dev"));
   assert.ok(isLocalHost("http://127.0.0.1:8788/"));
-  assert.ok(!isLocalHost("https://dwarfbuilds.pages.dev/"));
+  assert.ok(!isLocalHost("https://dwarfbuilds.rodi.sh/"));
   assert.ok(!isLocalHost("https://localhost.evil.example/"));
 });
 
@@ -133,7 +133,7 @@ test("open graph function", async () => {
   const row = { id: "Ab3dE5gH", class: "D", title: 'Fire <"build">', description: "Burn them.", code: CODE, hidden: 0, banned: 0, author_name: "Karl", user_id: "76561197960287930" };
   const db = (r) => ({ prepare: () => ({ bind: () => ({ first: async () => r }) }) });
   const ctx = (id, r) => ({
-    request: new Request(`https://dwarfbuilds.pages.dev/b/${id}`),
+    request: new Request(`https://dwarfbuilds.rodi.sh/b/${id}`),
     env: { ASSETS: assets, DB: db(r) },
     params: { id },
     next: async () => new Response("next"),
@@ -142,8 +142,8 @@ test("open graph function", async () => {
   const text = await res.text();
   assert.match(text, /<meta property="og:title" content="Fire &lt;&quot;build&quot;&gt;">/);
   assert.match(text, /og:description" content="Driller - CRSPR Flamethrower \/ [^"]+\. by Karl\. Burn them\."/);
-  assert.match(text, /og:url" content="https:\/\/dwarfbuilds.pages.dev\/b\/Ab3dE5gH"/);
-  assert.match(text, /og:image" content="https:\/\/dwarfbuilds.pages.dev\/img\/class\/driller_portrait.png"/);
+  assert.match(text, /og:url" content="https:\/\/dwarfbuilds.rodi.sh\/b\/Ab3dE5gH"/);
+  assert.match(text, /og:image" content="https:\/\/dwarfbuilds.rodi.sh\/img\/class\/driller_portrait.png"/);
   assert.ok(!text.includes("<!--og-->"));
 
   for (const [id, r] of [["Ab3dE5gH", null], ["Ab3dE5gH", { ...row, hidden: 1 }], ["bad", row]]) {

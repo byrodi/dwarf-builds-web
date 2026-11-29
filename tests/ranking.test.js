@@ -32,7 +32,7 @@ function seed(db, builds) {
 }
 
 async function list(db, query = "") {
-  const res = await listBuilds({ request: new Request(`https://dwarfbuilds.pages.dev/api/builds${query}`), env: { DB: db } });
+  const res = await listBuilds({ request: new Request(`https://dwarfbuilds.rodi.sh/api/builds${query}`), env: { DB: db } });
   return res.json();
 }
 

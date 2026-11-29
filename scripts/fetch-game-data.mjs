@@ -1,14 +1,14 @@
 // Downloads the game data the live site serves into public/data and public/img, for a deploy from a clean
 // checkout (CI). The data is not in git: Tools/dwarfbuilds_export.py in the mod repository reads it from an
 // installed game, and a local `npm run deploy` publishes it. Every image game.json refers to is fetched.
-//   node scripts/fetch-game-data.mjs [site]     (default https://dwarfbuilds.pages.dev)
+//   node scripts/fetch-game-data.mjs [site]     (default https://dwarf-api.rodi.sh)
 
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const WEB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const SITE = (process.argv[2] || "https://dwarfbuilds.pages.dev").replace(/\/$/, "");
+const SITE = (process.argv[2] || "https://dwarf-api.rodi.sh").replace(/\/$/, "");
 
 async function get(url) {
   for (let attempt = 1; ; attempt++) {
