@@ -9,8 +9,16 @@ test("old links keep the path and encoded build code", () => {
     assert.equal(response.headers.get("location"), "https://dwarfbuilds.rodi.sh" + path);
   }
 });
-test("API endpoints continue to serve requests without redirect loops", () => {
-  for (const origin of ["https://dwarf-api.rodi.sh", "https://dwarfbuilds.pages.dev"]) {
-    assert.equal(onRequest({request:new Request(origin + "/api/me"),next:()=>42}), 42);
+test("old API calls only redirect to the public home page", () => {
+  for (const method of ["GET", "POST", "DELETE"]) {
+    const request = new Request("https://dwarfbuilds.pages.dev/api/me?state=example", { method });
+    const response = onRequest({ request });
+    assert.equal(response.status, 303);
+    assert.equal(response.headers.get("location"), "https://dwarfbuilds.rodi.sh/");
   }
+});
+
+test("the current API reaches its handler", () => {
+  const request = new Request("https://dwarf-api.rodi.sh/api/me");
+  assert.equal(onRequest({ request, next: () => 42 }), 42);
 });
