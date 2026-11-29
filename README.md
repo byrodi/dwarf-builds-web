@@ -49,7 +49,7 @@ reads it from an installed game and writes it here; in the mod repository this s
 ## API
 
 All responses are JSON; errors are `{"error": "..."}`. Times are unix milliseconds.
-POST/PUT/DELETE need `Content-Type: application/json`, `X-Dwarfbuilds: 1` and a same-origin `Origin`
+POST/PUT/DELETE need `Content-Type: application/json`, `X-Dwarfbuilds: 1` and an approved site `Origin`
 (a browser `fetch` from the site sends Origin by itself).
 
 | Method | Path | Answer |
@@ -104,8 +104,8 @@ node scripts/make-vectors.mjs   # after changing the fixture or code.js
 ## Deploy
 
 Every push to `main` that passes the tests is deployed to dwarfbuilds.rodi.sh by GitHub Actions
-(`.github/workflows/ci.yml`, job `deploy`): D1 migrations, then `wrangler pages deploy`. The live site is this
-repository. Game data is not in git, so the job takes what the live site serves (`scripts/fetch-game-data.mjs`).
+(`.github/workflows/ci.yml`). Cloudflare Pages Functions serve the API and Steam callback on
+`dwarf-api.rodi.sh`. GitHub Pages serves the web app, game data and images on `dwarfbuilds.rodi.sh`. Game data is not in git, so the job takes what the live site serves (`scripts/fetch-game-data.mjs`).
 The workflow needs the repository secrets `CLOUDFLARE_API_TOKEN` (Pages: Edit, D1: Edit) and
 `CLOUDFLARE_ACCOUNT_ID`.
 

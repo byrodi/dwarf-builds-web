@@ -62,10 +62,7 @@ jobs:
           mkdir website
           cp -r public/css public/js public/data public/img public/*.svg public/index.html website/
           cp website/index.html website/404.html
-          for route in new me reports; do
-            mkdir "website/$route"
-            cp website/index.html "website/$route/index.html"
-          done
+          node scripts/pages-routes.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: website
