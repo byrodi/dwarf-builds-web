@@ -11,6 +11,8 @@ function apiUrl(path) {
   return globalThis.location?.hostname === "dwarfbuilds.rodi.sh" ? "https://dwarf-api.rodi.sh" + path : path;
 }
 
+let recentStallUntil = 0;
+
 // Some networks stall established HTTP/2 connections. For slow build reads,
 // race the original request against a fresh socket carrying the same session.
 async function readBuild(url, options) {
@@ -33,13 +35,15 @@ async function readBuild(url, options) {
             socket.onclose = null;
             try {
               const body = new Response(event.data).body.pipeThrough(new DecompressionStream("gzip"));
-              resolve(await new Response(body).json());
+              const result = await new Response(body).json();
+              recentStallUntil = Date.now() + 30000;
+              resolve(result);
             } catch (err) { reject(err); }
           };
           socket.onerror = socket.onclose = () => reject(new Error("Build connection closed"));
         } catch (err) { reject(err); }
       }
-      retryTimer = setTimeout(retry, 1500);
+      retryTimer = setTimeout(retry, Date.now() < recentStallUntil ? 0 : 1500);
       http.catch(retry);
     });
     const timeout = new Promise((_, reject) => {
