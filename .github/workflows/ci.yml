@@ -60,7 +60,7 @@ jobs:
       - name: Prepare GitHub Pages
         run: |
           mkdir website
-          cp -r public/css public/js public/data public/img public/*.svg public/index.html website/
+          cp -r public/collection public/css public/js public/data public/img public/*.svg public/index.html website/
           cp website/index.html website/404.html
           node scripts/pages-routes.mjs
       - uses: actions/upload-pages-artifact@v3
